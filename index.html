@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>출고 현황 보드 · DEMO (샘플 데이터)</title>
+<meta name="description" content="TR·SMUS 출고 현황 보드 공개 데모입니다. 화면의 모든 값은 가상의 샘플 데이터이며 실제 회사·거래처 정보가 아닙니다.">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234c4be0'/%3E%3Cpath d='M7 12h18v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 7v5M12 18h8' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ============================================================ 상단 바 -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="7" width="18" height="12" rx="3"/><path d="M8 12h.01M16 12h.01M9 16h6M12 3v4"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <div class="brand-title">출고 현황 보드</div>
+      <div class="brand-sub">샘플 데이터 데모 · TR / SMUS</div>
+    </div>
+  </div>
+
+  <span class="demo-badge" id="demoBadge" title="모든 값은 가상의 샘플 데이터입니다">
+    <i class="demo-dot"></i><b>DEMO</b><span class="sep">·</span><span class="txt">샘플 데이터 모드</span>
+  </span>
+
+  <span class="live-pill is-stale" id="livePill"><i class="live-dot" style="animation:none"></i>데이터 불러오는 중</span>
+
+  <div class="top-spacer"></div>
+
+  <div class="top-actions">
+    <button class="btn btn-icon" id="refreshBtn" title="새로고침" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button class="btn btn-icon" id="themeBtn" title="다크 모드로"></button>
+
+    <div class="menu-wrap">
+      <button class="btn" id="exportBtn" title="내려받기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>
+        <span class="lbl">내려받기</span>
+      </button>
+      <div class="menu" id="exportMenu">
+        <button class="menu-item" data-export="xlsx">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          엑셀(.xlsx) — 현재 목록
+        </button>
+        <button class="menu-item" data-export="csv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+          CSV — 현재 목록
+        </button>
+        <button class="menu-item" data-export="json">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>
+          JSON — 전체 데이터
+        </button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" id="printBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 17h12v5H6z"/></svg>
+          인쇄 / PDF로 저장
+        </button>
+        <div class="menu-note">현재 화면에 걸러진 목록이 그대로 저장됩니다.</div>
+      </div>
+    </div>
+
+    <button class="btn" id="uploadBtn" title="JSON·엑셀·CSV 올리기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+      <span class="lbl">불러오기</span>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- ============================================================ 머리말 -->
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">출고 현황 보드 <span class="demo-chip">[DEMO · 샘플 데이터 모드]</span></h1>
+      <p class="page-desc">TR·SMUS 수주·출고를 한 화면에서 보는 보드의 공개 데모입니다. 줄을 누르면 상세가 열립니다.</p>
+    </div>
+    <div class="page-meta">
+      <span class="meta-item" id="metaMode"></span>
+      <span class="meta-item" id="metaToday"></span>
+      <span class="meta-item" id="metaCount"></span>
+      <span class="meta-item" id="metaSource"></span>
+    </div>
+  </div>
+
+  <div class="demo-note" role="note">
+    <b>데모 안내</b>
+    <span>화면에 보이는 거래처·담당자·수주번호·날짜는 <b>전부 가상의 샘플 데이터</b>입니다. 실제 회사·거래처 정보는 들어 있지 않습니다.</span>
+    <span>날짜는 오늘 기준으로 다시 매겨져서, 언제 열어도 지연·임박·진행·완료 건이 함께 보입니다.</span>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:4px">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-team="TR" role="tab">TR <span class="count">0</span></button>
+      <button class="tab" data-team="SMUS" role="tab">SMUS <span class="count">0</span></button>
+      <button class="tab" data-team="ALL" role="tab">통합 <span class="count">0</span></button>
+    </div>
+  </div>
+
+  <!-- ============================================================ KPI -->
+  <section class="kpi-grid" id="kpis" aria-label="핵심 지표"></section>
+
+  <!-- ============================================================ 차트 -->
+  <section class="charts-row">
+    <article class="panel chart-tall">
+      <div class="panel-head">
+        <h2 class="panel-title"><span class="dot"></span>월별 출고 실적</h2>
+        <span class="panel-sub">최근 6개월 · 대수</span>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:6px">
+        <div class="chart-body" id="monthlyChart"></div>
+        <div class="bar-legend" id="monthlyLegend"></div>
+      </div>
+    </article>
+
+    <article class="panel chart-tall">
+      <div class="panel-head">
+        <h2 class="panel-title"><span class="dot" style="background:var(--danger)"></span>영업소별 미출고</h2>
+        <span class="panel-sub">진행중 기준</span>
+      </div>
+      <div class="panel-body" id="officeChart" style="display:flex;flex-direction:column;gap:4px"></div>
+    </article>
+
+    <article class="panel chart-tall chart-3">
+      <div class="panel-head">
+        <h2 class="panel-title"><span class="dot" style="background:var(--ok)"></span>진행 상태 분포</h2>
+        <span class="panel-sub">전체</span>
+      </div>
+      <div class="panel-body" style="display:flex;align-items:center">
+        <div class="donut-wrap" id="statusDonut"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============================================================ 주간 일정 -->
+  <section class="panel" style="margin-bottom:18px">
+    <div class="panel-head">
+      <h2 class="panel-title"><span class="dot" style="background:var(--info)"></span>주간 출고 일정</h2>
+      <span class="panel-sub">이번 주부터 4주 · 출고일 기준</span>
+    </div>
+    <div class="panel-body">
+      <div class="week-strip" id="weekStrip"></div>
+    </div>
+    <div class="matrix-wrap" id="officeMatrix" style="border-top:1px solid var(--line)"></div>
+  </section>
+
+  <!-- ============================================================ 목록 -->
+  <section class="panel" id="board">
+    <div class="toolbar">
+      <div class="search" id="searchBox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="수주번호 · 거래처 · 모델 · 영업 · 비고 검색  ( / )" autocomplete="off">
+        <button class="clear" title="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="14" height="14"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="selects">
+        <select class="select" id="officeSel" aria-label="영업소"></select>
+        <select class="select" id="salesSel" aria-label="영업"></select>
+        <select class="select" id="grpSel" aria-label="모델구분"></select>
+        <select class="select" id="statusSel" aria-label="상태"></select>
+      </div>
+      <div class="segmented" id="segments"></div>
+    </div>
+
+    <div class="table-meta">
+      <span id="tableSummary"></span>
+      <div class="chip-row" id="filterChips"></div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="grid">
+        <thead><tr id="th"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="moreRow"></div>
+    </div>
+  </section>
+
+  <div class="footnote" id="footNote"></div>
+</main>
+
+<!-- ============================================================ 상세 드로어 -->
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="출고 상세"></aside>
+
+<!-- ============================================================ 불러오기 -->
+<div class="modal" id="uploadModal" role="dialog" aria-modal="true" aria-label="데이터 불러오기">
+  <div class="modal-head">
+    <h3>데이터 불러오기</h3>
+    <p>내려받은 파일이나 엑셀·CSV로 화면을 채워 볼 수 있습니다.</p>
+  </div>
+  <div class="modal-body">
+    <div class="drop" id="dropZone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+      <b>파일을 여기로 끌어다 놓거나 눌러서 고르기</b>
+      <span>JSON 스냅샷 · 엑셀(.xlsx) · CSV — 첫 줄에 열 이름이 있어야 합니다</span>
+    </div>
+    <input type="file" id="fileInput" accept=".json,.xlsx,.csv" hidden>
+    <div class="menu-note" style="padding:0 2px">
+      엑셀은 <b>수주번호 · 거래처 · 모델 · 수량 · 영업소 · 출고요청(또는 출고예정일) · 상태</b> 열을 자동으로 찾아 읽습니다.
+      열 이름이 다르면 CSV로 저장해 올려 주세요.
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn modal-close">닫기</button>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script src="data/snapshot.js"></script>
+<script src="assets/demo-mode.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/dataio.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
